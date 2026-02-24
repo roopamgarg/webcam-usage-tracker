@@ -32,12 +32,7 @@ impl Session {
 
     pub fn close(&mut self, end_time: DateTime<Utc>) {
         self.end_time = Some(end_time);
-        self.duration_secs = Some(
-            (end_time - self.start_time)
-                .num_seconds()
-                .max(0),
-        );
+        self.duration_secs = Some((end_time - self.start_time).num_seconds().max(0));
         self.status = SessionStatus::Completed;
     }
 }
-

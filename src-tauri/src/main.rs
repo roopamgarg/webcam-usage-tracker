@@ -4,4 +4,3 @@
 fn main() {
     webcam_tracker_lib::run()
 }
-

@@ -32,14 +32,18 @@ impl From<Session> for SessionDto {
 }
 
 #[tauri::command]
-pub fn get_sessions(session_manager: State<'_, Mutex<SessionManager>>) -> Result<Vec<SessionDto>, String> {
+pub fn get_sessions(
+    session_manager: State<'_, Mutex<SessionManager>>,
+) -> Result<Vec<SessionDto>, String> {
     let manager = session_manager.lock().map_err(|e| e.to_string())?;
     let sessions = manager.get_all_sessions().map_err(|e| e.to_string())?;
     Ok(sessions.into_iter().map(SessionDto::from).collect())
 }
 
 #[tauri::command]
-pub fn get_tracking_status(session_manager: State<'_, Mutex<SessionManager>>) -> Result<bool, String> {
+pub fn get_tracking_status(
+    session_manager: State<'_, Mutex<SessionManager>>,
+) -> Result<bool, String> {
     let manager = session_manager.lock().map_err(|e| e.to_string())?;
     Ok(manager.is_tracking())
 }
@@ -63,17 +67,17 @@ pub async fn export_csv(
     app: AppHandle,
     session_manager: State<'_, Mutex<SessionManager>>,
 ) -> Result<(), String> {
-    use tauri_plugin_dialog::{DialogExt, FilePath};
     use std::sync::{Arc, Mutex};
-    
+    use tauri_plugin_dialog::{DialogExt, FilePath};
+
     let manager = session_manager.lock().map_err(|e| e.to_string())?;
     let sessions = manager.get_all_sessions().map_err(|e| e.to_string())?;
     drop(manager);
-    
+
     // Use a shared state to capture the path from the callback
     let path_result: Arc<Mutex<Option<FilePath>>> = Arc::new(Mutex::new(None));
     let path_result_clone = path_result.clone();
-    
+
     app.dialog()
         .file()
         .set_file_name("webcam-sessions.csv")
@@ -81,19 +85,22 @@ pub async fn export_csv(
         .save_file(move |path_buf| {
             *path_result_clone.lock().unwrap() = path_buf;
         });
-    
+
     // Wait a bit for the dialog to complete (this is a workaround for the async nature)
     std::thread::sleep(std::time::Duration::from_millis(100));
-    
-    let file_path = path_result.lock().unwrap().take()
+
+    let file_path = path_result
+        .lock()
+        .unwrap()
+        .take()
         .ok_or_else(|| "User cancelled save dialog or no file path selected".to_string())?;
-    
+
     let path_str = file_path
         .as_path()
         .and_then(|p| p.to_str())
         .ok_or_else(|| "Invalid file path".to_string())?;
     export_sessions_to_csv(&sessions, path_str).map_err(|e| e.to_string())?;
-    
+
     Ok(())
 }
 
@@ -104,24 +111,22 @@ pub fn check_consent() -> Result<bool, String> {
     let consent_file = dirs::home_dir()
         .ok_or_else(|| "Could not find home directory".to_string())?
         .join(".webcam-tracker-consent");
-    
+
     Ok(consent_file.exists())
 }
 
 #[tauri::command]
-pub fn grant_consent(
-    session_manager: State<'_, Mutex<SessionManager>>,
-) -> Result<(), String> {
+pub fn grant_consent(session_manager: State<'_, Mutex<SessionManager>>) -> Result<(), String> {
     let consent_file = dirs::home_dir()
         .ok_or_else(|| "Could not find home directory".to_string())?
         .join(".webcam-tracker-consent");
-    
+
     std::fs::write(&consent_file, "1").map_err(|e| e.to_string())?;
-    
+
     // Start tracking when consent is granted
     let manager = session_manager.lock().map_err(|e| e.to_string())?;
     manager.resume_tracking().map_err(|e| e.to_string())?;
-    
+
     Ok(())
 }
 
@@ -169,4 +174,3 @@ pub fn open_camera_settings() -> Result<(), String> {
 
     Ok(())
 }
-

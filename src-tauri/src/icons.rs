@@ -6,14 +6,11 @@ use std::process::Command;
 /// Resolves the app icon for a given process name and returns it as a
 /// base64-encoded PNG data URL (e.g. `data:image/png;base64,...`).
 pub fn get_icon_data_url(process_name: &str) -> Result<String> {
-    let app_path =
-        find_app_bundle(process_name).context("Could not find app bundle")?;
+    let app_path = find_app_bundle(process_name).context("Could not find app bundle")?;
 
-    let icon_path =
-        find_icon_file(&app_path).context("Could not find icon file in app bundle")?;
+    let icon_path = find_icon_file(&app_path).context("Could not find icon file in app bundle")?;
 
-    let png_data =
-        convert_icns_to_png(&icon_path).context("Could not convert icon to PNG")?;
+    let png_data = convert_icns_to_png(&icon_path).context("Could not convert icon to PNG")?;
 
     let b64 = base64::engine::general_purpose::STANDARD.encode(&png_data);
     Ok(format!("data:image/png;base64,{}", b64))
@@ -52,10 +49,7 @@ fn find_via_spotlight(process_name: &str) -> Option<PathBuf> {
         process_name
     );
 
-    let output = Command::new("mdfind")
-        .arg(&query)
-        .output()
-        .ok()?;
+    let output = Command::new("mdfind").arg(&query).output().ok()?;
 
     let stdout = String::from_utf8(output.stdout).ok()?;
     let first_line = stdout.lines().next()?.trim();
@@ -134,10 +128,8 @@ fn read_icon_from_plist(plist_path: &Path, app_path: &Path) -> Option<PathBuf> {
 /// Converts an `.icns` file to a 64×64 PNG using the macOS `sips` tool.
 fn convert_icns_to_png(icns_path: &Path) -> Result<Vec<u8>> {
     // Use a unique temp file to avoid races
-    let temp_png = std::env::temp_dir().join(format!(
-        "webcam-tracker-icon-{}.png",
-        std::process::id()
-    ));
+    let temp_png =
+        std::env::temp_dir().join(format!("webcam-tracker-icon-{}.png", std::process::id()));
 
     let status = Command::new("sips")
         .args([
@@ -165,4 +157,3 @@ fn convert_icns_to_png(icns_path: &Path) -> Result<Vec<u8>> {
 
     Ok(data)
 }
-

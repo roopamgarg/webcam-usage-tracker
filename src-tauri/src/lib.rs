@@ -10,6 +10,12 @@ use tauri::{Emitter, Manager};
 
 pub fn run() {
     tauri::Builder::default()
+    
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .level(tauri_plugin_log::log::LevelFilter::Info)
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .setup(|app| {
@@ -21,17 +27,17 @@ pub fn run() {
 
             // Initialize session manager
             let session_manager = session::SessionManager::new(db_path.clone());
-            
+
             // Recover orphaned sessions on startup
             session_manager.recover_orphaned_sessions()?;
-            
+
             // Initialize camera monitor
             let camera_monitor = Arc::new(Mutex::new(camera::CameraMonitor::new()));
-            
+
             // Store in app state (wrapped in Mutex for thread safety)
             app.manage(Mutex::new(session_manager));
             app.manage(camera_monitor.clone());
-            
+
             // Start camera monitoring in background
             let app_handle = app.handle().clone();
             let db_path_clone = db_path.clone();
@@ -44,7 +50,8 @@ pub fn run() {
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
                 // Graceful shutdown - close all active sessions
-                if let Some(session_manager) = window.try_state::<Mutex<session::SessionManager>>() {
+                if let Some(session_manager) = window.try_state::<Mutex<session::SessionManager>>()
+                {
                     if let Ok(manager) = session_manager.lock() {
                         let _ = manager.end_all_active_sessions();
                     }
@@ -92,12 +99,14 @@ fn start_camera_monitoring(
             if !monitor.is_running() {
                 if let Ok(receiver) = monitor.start() {
                     drop(monitor);
-                    
+
                     // Process camera events
                     while let Ok(event) = receiver.recv() {
                         // Check if still tracking
                         let still_tracking = {
-                            if let Some(session_manager) = app.try_state::<Mutex<session::SessionManager>>() {
+                            if let Some(session_manager) =
+                                app.try_state::<Mutex<session::SessionManager>>()
+                            {
                                 if let Ok(manager) = session_manager.lock() {
                                     manager.is_tracking()
                                 } else {
@@ -107,12 +116,14 @@ fn start_camera_monitoring(
                                 false
                             }
                         };
-                        
+
                         if !still_tracking {
                             break;
                         }
-                        
-                        if let Some(session_manager) = app.try_state::<Mutex<session::SessionManager>>() {
+
+                        if let Some(session_manager) =
+                            app.try_state::<Mutex<session::SessionManager>>()
+                        {
                             match event {
                                 camera::CameraEvent::Started { app_name, .. } => {
                                     let manager = session_manager.lock().unwrap();
@@ -136,7 +147,7 @@ fn start_camera_monitoring(
                             }
                         }
                     }
-                    
+
                     // Stop monitor when loop exits
                     let mut monitor = camera_monitor.lock().unwrap();
                     monitor.stop();
@@ -152,8 +163,7 @@ fn start_camera_monitoring(
             drop(monitor);
             std::thread::sleep(std::time::Duration::from_secs(1));
         }
-        
+
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
 }
-

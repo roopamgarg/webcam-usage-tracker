@@ -5,10 +5,13 @@ use std::io::Write;
 
 pub fn export_sessions_to_csv(sessions: &[Session], path: &str) -> Result<()> {
     let mut file = File::create(path)?;
-    
+
     // Write header
-    writeln!(file, "App Name,Start Time,End Time,Duration (seconds),Status")?;
-    
+    writeln!(
+        file,
+        "App Name,Start Time,End Time,Duration (seconds),Status"
+    )?;
+
     // Write rows
     for session in sessions {
         let start_time = session.start_time.to_rfc3339();
@@ -24,13 +27,16 @@ pub fn export_sessions_to_csv(sessions: &[Session], path: &str) -> Result<()> {
             crate::session::models::SessionStatus::Running => "Running",
             crate::session::models::SessionStatus::Completed => "Completed",
         };
-        
+
         // Escape commas in app name
         let app_name = session.app_name.replace(',', ";");
-        
-        writeln!(file, "{},{},{},{},{}", app_name, start_time, end_time, duration, status)?;
+
+        writeln!(
+            file,
+            "{},{},{},{},{}",
+            app_name, start_time, end_time, duration, status
+        )?;
     }
-    
+
     Ok(())
 }
-

@@ -51,7 +51,14 @@ impl CameraMonitor {
         let predicate = platform_macos::predicate_for(&subsystem);
 
         let mut child = Command::new("log")
-            .args(["stream", "--style", "syslog", "--predicate", predicate, "--info"])
+            .args([
+                "stream",
+                "--style",
+                "syslog",
+                "--predicate",
+                predicate,
+                "--info",
+            ])
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()

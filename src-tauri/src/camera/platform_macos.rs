@@ -56,18 +56,12 @@ pub fn detect_subsystem() -> Subsystem {
     }
 
     // 3. cameracapture
-    if probe_logs(
-        r#"subsystem == "com.apple.cameracapture""#,
-        "startRunning",
-    ) {
+    if probe_logs(r#"subsystem == "com.apple.cameracapture""#, "startRunning") {
         return Subsystem::CameraCapture;
     }
 
     // 4. cmio
-    if probe_logs(
-        r#"subsystem == "com.apple.cmio""#,
-        "CMIODeviceStartStream",
-    ) {
+    if probe_logs(r#"subsystem == "com.apple.cmio""#, "CMIODeviceStartStream") {
         return Subsystem::Cmio;
     }
 
