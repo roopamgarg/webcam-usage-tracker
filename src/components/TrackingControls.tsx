@@ -1,4 +1,5 @@
 import { pauseTracking, resumeTracking } from "../lib/commands";
+import { logger } from "../lib/logger";
 
 interface TrackingControlsProps {
   isTracking: boolean;
@@ -18,7 +19,7 @@ export default function TrackingControls({
       }
       onTrackingChange();
     } catch (error) {
-      console.error("Error toggling tracking:", error);
+      logger.error("Error toggling tracking:", error);
     }
   };
 

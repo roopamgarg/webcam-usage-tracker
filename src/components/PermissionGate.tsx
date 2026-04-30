@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { checkConsent, grantConsent, checkLogAccess } from "../lib/commands";
+import { logger } from "../lib/logger";
 
 interface PermissionGateProps {
   onConsent: () => void;
@@ -18,7 +19,7 @@ export default function PermissionGate({ onConsent }: PermissionGateProps) {
         setHasConsent(consent);
         setHasLogAccess(logAccess);
       } catch (error) {
-        console.error("Error checking permissions:", error);
+        logger.error("Error checking permissions:", error);
         setHasConsent(false);
         setHasLogAccess(false);
       } finally {
@@ -36,7 +37,7 @@ export default function PermissionGate({ onConsent }: PermissionGateProps) {
         onConsent();
       }
     } catch (error) {
-      console.error("Error granting consent:", error);
+      logger.error("Error granting consent:", error);
     }
   };
 

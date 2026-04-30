@@ -1,6 +1,7 @@
 use crate::camera::platform_macos::{self, ParserState};
 use anyhow::{Context, Result};
 use chrono::Utc;
+use log::{info, warn};
 use serde::{Deserialize, Serialize};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
@@ -46,7 +47,7 @@ impl CameraMonitor {
         //   3. cameracapture  (older macOS)
         //   4. cmio           (CoreMediaIO fallback)
         let subsystem = platform_macos::detect_subsystem();
-        eprintln!("[webcam-tracker] Detected camera subsystem: {}", subsystem);
+        info!("Camera monitor: detected subsystem={}", subsystem);
 
         let predicate = platform_macos::predicate_for(&subsystem);
 
@@ -66,6 +67,7 @@ impl CameraMonitor {
 
         let stdout = child.stdout.take().context("Failed to get stdout")?;
         self.child = Some(child);
+        info!("Camera monitor: log stream process spawned");
 
         // Spawn thread to parse log output
         let tx_clone = tx.clone();
@@ -92,8 +94,13 @@ impl CameraMonitor {
 
     pub fn stop(&mut self) {
         if let Some(mut child) = self.child.take() {
-            let _ = child.kill();
-            let _ = child.wait();
+            if let Err(e) = child.kill() {
+                warn!("Camera monitor: failed to kill log stream process: {}", e);
+            }
+            if let Err(e) = child.wait() {
+                warn!("Camera monitor: failed to wait for log stream process: {}", e);
+            }
+            info!("Camera monitor: log stream process stopped");
         }
         self.is_running = false;
     }

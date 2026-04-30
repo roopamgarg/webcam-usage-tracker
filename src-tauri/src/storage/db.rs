@@ -1,6 +1,7 @@
 use crate::session::models::{Session, SessionStatus};
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
+use log::info;
 use rusqlite::{params, Connection};
 use std::path::Path;
 
@@ -19,6 +20,7 @@ pub fn init_db(db_path: &Path) -> Result<()> {
         [],
     )?;
 
+    info!("Storage: database initialized at {}", db_path.display());
     Ok(())
 }
 
@@ -37,7 +39,9 @@ pub fn insert_session(db_path: &Path, session: &Session) -> Result<i64> {
         ],
     )?;
 
-    Ok(conn.last_insert_rowid())
+    let id = conn.last_insert_rowid();
+    info!("Storage: inserted session app={} id={}", session.app_name, id);
+    Ok(id)
 }
 
 pub fn update_session(db_path: &Path, id: i64, end_time: DateTime<Utc>) -> Result<()> {
@@ -65,6 +69,7 @@ pub fn update_session(db_path: &Path, id: i64, end_time: DateTime<Utc>) -> Resul
         ],
     )?;
 
+    info!("Storage: updated session id={} duration_secs={}", id, duration_secs);
     Ok(())
 }
 

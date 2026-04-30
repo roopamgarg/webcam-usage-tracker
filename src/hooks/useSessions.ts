@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getSessions } from "../lib/commands";
 import type { Session } from "../types/session";
 import { listen } from "@tauri-apps/api/event";
+import { logger } from "../lib/logger";
 
 export function useSessions() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -12,7 +13,7 @@ export function useSessions() {
       const data = await getSessions();
       setSessions(data);
     } catch (error) {
-      console.error("Error fetching sessions:", error);
+      logger.error("Error fetching sessions:", error);
     } finally {
       setIsLoading(false);
     }

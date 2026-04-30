@@ -1,11 +1,12 @@
 import { exportCsv } from "../lib/commands";
+import { logger } from "../lib/logger";
 
 export default function ExportButton() {
   const handleExport = async () => {
     try {
       await exportCsv();
     } catch (error) {
-      console.error("Error exporting CSV:", error);
+      logger.error("Error exporting CSV:", error);
       alert("Failed to export CSV. Please try again.");
     }
   };

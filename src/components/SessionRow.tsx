@@ -1,5 +1,6 @@
 import AppIcon from "./AppIcon";
 import { openCameraSettings } from "../lib/commands";
+import { logger } from "../lib/logger";
 import type { Session } from "../types/session";
 
 interface SessionRowProps {
@@ -43,7 +44,7 @@ export default function SessionRow({ session }: SessionRowProps) {
     try {
       await openCameraSettings();
     } catch (error) {
-      console.error("Failed to open camera settings:", error);
+      logger.error("Failed to open camera settings:", error);
     }
   };
 

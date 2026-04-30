@@ -2,6 +2,7 @@ use crate::session::models::{Session, SessionStatus};
 use crate::storage;
 use anyhow::Result;
 use chrono::Utc;
+use log::{info, warn};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -32,14 +33,17 @@ impl SessionManager {
             sessions.get(&app_name).copied()
         };
         if let Some(active_id) = existing_id {
-            let _ = self.end_session_by_id(active_id, &app_name);
+            if let Err(e) = self.end_session_by_id(active_id, &app_name) {
+                warn!("start_session: failed to end existing session for {}: {}", app_name, e);
+            }
         }
 
         let session = Session::new(app_name.clone(), Utc::now());
         let id = storage::insert_session(&self.db_path, &session)?;
 
         let mut sessions = self.active_sessions.lock().unwrap();
-        sessions.insert(app_name, id);
+        sessions.insert(app_name.clone(), id);
+        info!("Session started: app={} id={}", app_name, id);
 
         Ok(id)
     }
@@ -54,6 +58,7 @@ impl SessionManager {
 
         if let Some(id) = session_id {
             self.end_session_by_id(id, app_name)?;
+            info!("Session ended: app={} id={}", app_name, id);
             Ok(true)
         } else {
             Ok(false)
@@ -77,10 +82,16 @@ impl SessionManager {
             let sessions = self.active_sessions.lock().unwrap();
             sessions.iter().map(|(k, v)| (k.clone(), *v)).collect()
         };
+        let count = snapshot.len();
+        if count > 0 {
+            info!("end_all_active_sessions: ending {} session(s)", count);
+        }
 
         let end_time = Utc::now();
         for (app_name, session_id) in snapshot {
-            let _ = storage::update_session(&self.db_path, session_id, end_time);
+            if let Err(e) = storage::update_session(&self.db_path, session_id, end_time) {
+                warn!("end_all_active_sessions: failed to update session {} ({}): {}", app_name, session_id, e);
+            }
             let mut sessions = self.active_sessions.lock().unwrap();
             sessions.remove(&app_name);
         }
@@ -97,6 +108,7 @@ impl SessionManager {
         self.end_all_active_sessions()?;
         let mut tracking = self.is_tracking.lock().unwrap();
         *tracking = false;
+        info!("Tracking paused");
         Ok(())
     }
 
@@ -104,6 +116,7 @@ impl SessionManager {
         self.end_all_active_sessions()?;
         let mut tracking = self.is_tracking.lock().unwrap();
         *tracking = true;
+        info!("Tracking resumed");
         Ok(())
     }
 
@@ -123,15 +136,20 @@ impl SessionManager {
         // Find all running sessions and close them
         let sessions = storage::get_all_sessions(&self.db_path)?;
         let now = Utc::now();
+        let mut recovered = 0;
 
         for session in sessions {
             if session.status == SessionStatus::Running {
                 if let Some(id) = session.id {
                     storage::update_session(&self.db_path, id, now)?;
+                    recovered += 1;
                 }
             }
         }
 
+        if recovered > 0 {
+            info!("recover_orphaned_sessions: recovered {} orphaned session(s)", recovered);
+        }
         Ok(())
     }
 }

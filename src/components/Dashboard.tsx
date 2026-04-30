@@ -4,6 +4,7 @@ import TrackingPausedAlert from "./TrackingPausedAlert";
 import StatsCards from "./StatsCards";
 import SessionList from "./SessionList";
 import { getSessions, getTrackingStatus, resumeTracking } from "../lib/commands";
+import { logger } from "../lib/logger";
 import type { Session } from "../types/session";
 
 export default function Dashboard() {
@@ -24,7 +25,7 @@ export default function Dashboard() {
       setSessions(sessionsData);
       setIsTracking(trackingStatus);
     } catch (error) {
-      console.error("Error loading data:", error);
+      logger.error("Error loading data:", error);
     } finally {
       setIsLoading(false);
     }
@@ -39,7 +40,7 @@ export default function Dashboard() {
       await resumeTracking();
       loadData();
     } catch (error) {
-      console.error("Error resuming tracking:", error);
+      logger.error("Error resuming tracking:", error);
     }
   };
 

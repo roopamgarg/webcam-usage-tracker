@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import PermissionGate from "./components/PermissionGate";
 import Dashboard from "./components/Dashboard";
 import { checkConsent } from "./lib/commands";
+import { logger } from "./lib/logger";
 
 function App() {
   const [hasConsent, setHasConsent] = useState<boolean | null>(null);
@@ -13,7 +14,7 @@ function App() {
         const consent = await checkConsent();
         setHasConsent(consent);
       } catch (error) {
-        console.error("Error checking consent:", error);
+        logger.error("Error checking consent:", error);
         setHasConsent(false);
       } finally {
         setIsLoading(false);

@@ -5,6 +5,7 @@ mod icons;
 mod session;
 mod storage;
 
+use log::{info, warn};
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, Manager};
 
@@ -23,6 +24,7 @@ pub fn run() {
             let app_data_dir = app.path().app_data_dir().unwrap();
             std::fs::create_dir_all(&app_data_dir)?;
             let db_path = app_data_dir.join("sessions.db");
+            info!("Initializing app: db_path={}", db_path.display());
             storage::init_db(&db_path)?;
 
             // Initialize session manager
@@ -33,6 +35,7 @@ pub fn run() {
 
             // Initialize camera monitor
             let camera_monitor = Arc::new(Mutex::new(camera::CameraMonitor::new()));
+            info!("Camera monitor initialized, starting background thread");
 
             // Store in app state (wrapped in Mutex for thread safety)
             app.manage(Mutex::new(session_manager));
@@ -49,11 +52,13 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
-                // Graceful shutdown - close all active sessions
+                info!("Window close requested, ending all active sessions");
                 if let Some(session_manager) = window.try_state::<Mutex<session::SessionManager>>()
                 {
                     if let Ok(manager) = session_manager.lock() {
-                        let _ = manager.end_all_active_sessions();
+                        if let Err(e) = manager.end_all_active_sessions() {
+                            warn!("Failed to end all active sessions on shutdown: {}", e);
+                        }
                     }
                 }
             }
@@ -98,6 +103,7 @@ fn start_camera_monitoring(
             let mut monitor = camera_monitor.lock().unwrap();
             if !monitor.is_running() {
                 if let Ok(receiver) = monitor.start() {
+                    info!("Camera monitoring started");
                     drop(monitor);
 
                     // Process camera events
@@ -124,24 +130,37 @@ fn start_camera_monitoring(
                         if let Some(session_manager) =
                             app.try_state::<Mutex<session::SessionManager>>()
                         {
-                            match event {
+                            match &event {
                                 camera::CameraEvent::Started { app_name, .. } => {
+                                    info!("Camera started: app={}", app_name);
                                     let manager = session_manager.lock().unwrap();
-                                    if let Ok(session_id) = manager.start_session(app_name) {
+                                    if let Ok(session_id) = manager.start_session(app_name.clone()) {
                                         drop(manager);
-                                        let _ = app.emit("session-started", session_id);
-                                        let _ = app.emit("session-updated", ());
+                                        if app.emit("session-started", session_id).is_err() {
+                                            warn!("Failed to emit session-started");
+                                        }
+                                        if app.emit("session-updated", ()).is_err() {
+                                            warn!("Failed to emit session-updated");
+                                        }
                                     }
                                 }
                                 camera::CameraEvent::Stopped { app_name, .. } => {
+                                    info!("Camera stopped: app={}", app_name);
                                     let manager = session_manager.lock().unwrap();
-                                    match manager.end_session_for_app(&app_name) {
+                                    match manager.end_session_for_app(app_name) {
                                         Ok(true) => {
                                             drop(manager);
-                                            let _ = app.emit("session-ended", ());
-                                            let _ = app.emit("session-updated", ());
+                                            if app.emit("session-ended", ()).is_err() {
+                                                warn!("Failed to emit session-ended");
+                                            }
+                                            if app.emit("session-updated", ()).is_err() {
+                                                warn!("Failed to emit session-updated");
+                                            }
                                         }
-                                        _ => {}
+                                        Ok(false) => {}
+                                        Err(e) => {
+                                            warn!("Failed to end session for app {}: {}", app_name, e);
+                                        }
                                     }
                                 }
                             }
@@ -151,6 +170,7 @@ fn start_camera_monitoring(
                     // Stop monitor when loop exits
                     let mut monitor = camera_monitor.lock().unwrap();
                     monitor.stop();
+                    info!("Camera monitoring stopped (tracking disabled or loop exited)");
                 }
             } else {
                 drop(monitor);
@@ -159,7 +179,10 @@ fn start_camera_monitoring(
         } else {
             // Stop monitoring if tracking is paused
             let mut monitor = camera_monitor.lock().unwrap();
-            monitor.stop();
+            if monitor.is_running() {
+                monitor.stop();
+                info!("Camera monitoring stopped (tracking paused)");
+            }
             drop(monitor);
             std::thread::sleep(std::time::Duration::from_secs(1));
         }

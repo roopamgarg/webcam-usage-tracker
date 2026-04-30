@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getTrackingStatus, pauseTracking, resumeTracking } from "../lib/commands";
 import { listen } from "@tauri-apps/api/event";
+import { logger } from "../lib/logger";
 
 export function useTracking() {
   const [isTracking, setIsTracking] = useState(false);
@@ -11,7 +12,7 @@ export function useTracking() {
       const status = await getTrackingStatus();
       setIsTracking(status);
     } catch (error) {
-      console.error("Error fetching tracking status:", error);
+      logger.error("Error fetching tracking status:", error);
     } finally {
       setIsLoading(false);
     }
@@ -26,7 +27,7 @@ export function useTracking() {
       }
       await refreshStatus();
     } catch (error) {
-      console.error("Error toggling tracking:", error);
+      logger.error("Error toggling tracking:", error);
     }
   };
 
