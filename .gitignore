@@ -35,5 +35,5 @@ src-tauri/Cargo.lock
 # Consent file
 .webcam-tracker-consent
 
-
+.cursor
 
