@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webcam Tracker — Know when your Mac's camera is in use</title>
+  <meta name="description" content="Webcam Tracker is a privacy-focused macOS app that logs which apps use your webcam and for how long — metadata only, never video or audio. 100% local, open source." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="../../assets/icon.png" type="image/png" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ======== NAVIGATION ======== -->
+  <nav class="nav" aria-label="Main navigation">
+    <div class="container nav__inner">
+      <a href="#" class="nav__logo" aria-label="Webcam Tracker Home">
+        <img src="../../assets/icon.png" alt="" class="nav__logo-icon" />
+        Webcam Tracker
+      </a>
+      <button class="nav__toggle" aria-label="Toggle navigation" aria-expanded="false" id="nav-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <ul class="nav__links" id="nav-links">
+        <li><a href="#use-cases" class="nav__link">Use Cases</a></li>
+        <li><a href="#how-it-works" class="nav__link">How It Works</a></li>
+        <li><a href="#preview" class="nav__link">Preview</a></li>
+        <li><a href="#privacy" class="nav__link">Privacy</a></li>
+        <li>
+          <a href="https://github.com/roopamgarg/webcam-usage-tracker/releases/latest" class="btn btn--primary nav__cta" target="_blank" rel="noopener">
+            Download
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ======== HERO ======== -->
+  <header class="hero" id="hero">
+    <div class="hero__grid-bg" aria-hidden="true"></div>
+    <div class="container hero__content">
+      <div class="hero__badge">
+        <span class="hero__badge-dot" aria-hidden="true"></span>
+        Open Source · macOS
+      </div>
+
+      <h1 class="hero__title animate-on-scroll">See who's using<br>your webcam.<br><span class="hero__title--highlight">Anytime.</span></h1>
+
+      <p class="hero__sub">
+        Webcam Tracker logs which apps access your camera, when they start and stop, and how long each session lasts. Metadata only — it never touches the video stream.
+      </p>
+
+      <div class="hero__ctas">
+        <a href="https://github.com/roopamgarg/webcam-usage-tracker/releases/latest" class="btn btn--primary" target="_blank" rel="noopener">
+          <!-- Apple logo -->
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Download for macOS
+        </a>
+        <a href="https://github.com/roopamgarg/webcam-usage-tracker" class="btn btn--secondary" target="_blank" rel="noopener">
+          <!-- GitHub logo -->
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.646.64.699 1.026 1.592 1.026 2.683 0 3.842-2.337 4.687-4.565 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.137 20.162 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          View on GitHub
+        </a>
+        <a href="#how-it-works" class="btn btn--secondary">
+          See how it works
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </a>
+      </div>
+
+      <div class="hero__trust">
+        <span class="trust-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Local only
+        </span>
+        <span class="trust-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0119 12.55"/><path d="M5 12.55a10.94 10.94 0 015.17-2.39"/><path d="M10.71 5.05A16 16 0 0122.56 9"/><path d="M1.42 9a15.91 15.91 0 014.7-2.88"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          No cloud
+        </span>
+        <span class="trust-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.88 3.549a8.001 8.001 0 00-9.76 0"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h10"/></svg>
+          Never reads camera feed
+        </span>
+        <span class="trust-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          macOS 13+
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======== USE CASES ======== -->
+  <section class="section section--alt" id="use-cases">
+    <div class="container">
+      <p class="section-label animate-on-scroll">Use Cases</p>
+      <h2 class="animate-on-scroll">Why people use Webcam Tracker</h2>
+
+      <div class="use-cases__grid">
+        <!-- Card 1: Privacy -->
+        <div class="use-card animate-on-scroll" id="uc-privacy">
+          <div class="use-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Privacy peace of mind</h3>
+          <p>See if something turned on the camera when you didn't expect it. Review a timestamped history of every camera session — which app, when it started, and how long it ran.</p>
+        </div>
+
+        <!-- Card 2: Remote work -->
+        <div class="use-card animate-on-scroll" id="uc-remote">
+          <div class="use-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Remote work &amp; meetings</h3>
+          <p>Audit Zoom, Meet, Teams, and FaceTime usage. See how long each app had the camera active — not what was said or shown on screen. Useful for time-tracking and awareness.</p>
+        </div>
+
+        <!-- Card 3: Parental / shared Mac -->
+        <div class="use-card animate-on-scroll" id="uc-parental">
+          <div class="use-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <h3>Parental / shared Mac</h3>
+          <p>Understand which apps accessed the camera on a family or shared machine. A local audit trail that stays on the device — no account required, no data leaves the Mac.</p>
+        </div>
+
+        <!-- Card 4: Security & compliance -->
+        <div class="use-card animate-on-scroll" id="uc-compliance">
+          <div class="use-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <h3>Security &amp; compliance notes</h3>
+          <p>Export CSV session logs for personal records or lightweight compliance documentation. A simple, factual record of camera access — no enterprise claim, just your data.</p>
+        </div>
+
+        <!-- Card 5: Developer -->
+        <div class="use-card animate-on-scroll" id="uc-developer">
+          <div class="use-card__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>Developer / power user debugging</h3>
+          <p>The same signal macOS already logs — surfaced in a clean dashboard instead of a Terminal log stream. Useful when debugging camera access in your own apps.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== HOW IT WORKS ======== -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <p class="section-label animate-on-scroll">Under the hood</p>
+      <h2 class="animate-on-scroll">How tracking works (and what we never do)</h2>
+
+      <div class="timeline">
+        <!-- Step 1 -->
+        <div class="timeline__step animate-on-scroll">
+          <div class="timeline__dot" aria-hidden="true">1</div>
+          <h3>We don't open your camera</h3>
+          <p>The app never calls <code class="mono">AVCaptureSession</code> or reads frames. It only listens to system logs that macOS already writes when apps start or stop camera capture.</p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="timeline__step animate-on-scroll">
+          <div class="timeline__dot" aria-hidden="true">2</div>
+          <h3>macOS log stream in real time</h3>
+          <p>A background process runs Apple's <code class="mono">log stream</code> with a predicate on camera-related subsystems. The app auto-detects which subsystem your Mac uses — Sonoma+ often uses <code class="mono">com.apple.controlcenter</code>, older builds use <code class="mono">com.apple.cameracapture</code>, with fallbacks for <code class="mono">SkyLight</code> and <code class="mono">cmio</code>.</p>
+          <div class="code-block" role="figure" aria-label="Example log stream command">
+            <code><span class="cmt"># Simplified predicate — actual implementation auto-selects subsystem</span>
+<span class="kw">log stream</span> --style syslog --predicate <span class="str">'(subsystem == "com.apple.cameracapture") ||
+  (subsystem == "com.apple.controlcenter")'</span></code>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="timeline__step animate-on-scroll">
+          <div class="timeline__dot" aria-hidden="true">3</div>
+          <h3>Parse start / stop events</h3>
+          <p>Each log line is parsed for the event type and the app that triggered it:</p>
+          <div class="timeline__detail">
+            <ul>
+              <li><strong>Event type:</strong> camera started vs. stopped (e.g. <code class="mono">startRunning]</code> / <code class="mono">stopRunning]</code>, or equivalent per subsystem)</li>
+              <li><strong>App name:</strong> extracted from the process token (e.g. <code class="mono">FaceTime[1234]:</code> → FaceTime)</li>
+              <li><strong>Noise filtering:</strong> headers, backtraces, and <code class="mono">&lt;private&gt;</code> redacted lines are discarded</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="timeline__step animate-on-scroll">
+          <div class="timeline__dot" aria-hidden="true">4</div>
+          <h3>Sessions stored in SQLite</h3>
+          <p>Parsed events become session rows in a local SQLite database:</p>
+          <div class="timeline__detail">
+            <ul>
+              <li><strong>Start event</strong> → new row: app name, start time, status <code class="mono">running</code></li>
+              <li><strong>Stop event</strong> → close session, compute duration</li>
+              <li>Multiple apps can be active at once (concurrent sessions)</li>
+              <li>Pause / Resume ends open sessions and stops listening until resumed</li>
+              <li>Crash recovery: orphaned "running" sessions are closed on next launch</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Callout: Full Disk Access -->
+      <div class="callout animate-on-scroll">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Why Full Disk Access?
+        </h3>
+        <p>Reading <code class="mono">com.apple.cameracapture</code> (and related) log data requires Full Disk Access on macOS. It's a one-time setup in <strong>System Settings → Privacy &amp; Security</strong>. We only read logs needed for camera events — nothing else.</p>
+      </div>
+
+      <!-- Contrast table -->
+      <div class="contrast-box animate-on-scroll">
+        <h3>What we collect vs. don't</h3>
+        <table class="contrast-table">
+          <thead>
+            <tr>
+              <th scope="col">✓ &nbsp;We collect</th>
+              <th scope="col">✗ &nbsp;We don't collect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="icon-yes" aria-hidden="true">✓</span> App name, start/end time, duration</td>
+              <td><span class="icon-no" aria-hidden="true">✗</span> Video, audio, screenshots</td>
+            </tr>
+            <tr>
+              <td><span class="icon-yes" aria-hidden="true">✓</span> Session status (running / completed)</td>
+              <td><span class="icon-no" aria-hidden="true">✗</span> Network upload, analytics</td>
+            </tr>
+            <tr>
+              <td><span class="icon-yes" aria-hidden="true">✓</span> Local SQLite on your Mac</td>
+              <td><span class="icon-no" aria-hidden="true">✗</span> Account, email, cloud sync</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PRODUCT PREVIEW ======== -->
+  <section class="section section--alt" id="preview">
+    <div class="container preview">
+      <p class="section-label animate-on-scroll">Product Preview</p>
+      <h2 class="animate-on-scroll">Everything in one calm dashboard</h2>
+
+      <div class="preview__frame animate-on-scroll">
+        <div class="preview__titlebar" aria-hidden="true">
+          <span class="preview__dot preview__dot--red"></span>
+          <span class="preview__dot preview__dot--yellow"></span>
+          <span class="preview__dot preview__dot--green"></span>
+        </div>
+        <img src="../../assets/dashboard.png" alt="Webcam Tracker dashboard showing session history with stats cards for Total Sessions, Active Now, Avg Duration, and Last Access. A paginated table lists camera sessions by application, date, duration, and status." loading="lazy" />
+      </div>
+
+      <div class="preview__features animate-on-scroll">
+        <div class="preview__feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span><strong>Stats at a glance</strong> — total sessions, active cameras, average duration, last access</span>
+        </div>
+        <div class="preview__feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span><strong>Paginated session history</strong> — browse every camera event with app icons, timestamps, and duration</span>
+        </div>
+        <div class="preview__feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span><strong>CSV export</strong> — save session data via a standard file dialog, no network involved</span>
+        </div>
+        <div class="preview__feature">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="10" y1="15" x2="10" y2="9"/><line x1="14" y1="15" x2="14" y2="9"/></svg>
+          <span><strong>Pause without quitting</strong> — stop listening temporarily, then resume when ready</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== PRIVACY & LOCAL-FIRST ======== -->
+  <section class="section" id="privacy">
+    <div class="container">
+      <p class="section-label animate-on-scroll">Privacy &amp; Local-First</p>
+      <h2 class="animate-on-scroll">Your data never leaves your Mac</h2>
+
+      <div class="privacy__content animate-on-scroll">
+        <p>
+          All session data is stored in a local SQLite database on your machine. There is no cloud service, no account creation, and no analytics SDK. Export is user-initiated through a standard macOS save dialog — the app never writes files or sends data without your explicit action.
+        </p>
+        <p>
+          On first launch, Webcam Tracker shows a consent screen explaining what it does and what permissions it needs. The entire project is MIT open source — you can read every line of code on GitHub.
+        </p>
+      </div>
+
+      <div class="privacy__badges animate-on-scroll">
+        <div class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          100% on-device
+        </div>
+        <div class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          User-initiated export
+        </div>
+        <div class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Consent on first launch
+        </div>
+        <div class="privacy-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          MIT open source
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== INSTALL ======== -->
+  <section class="section section--alt" id="install">
+    <div class="container">
+      <p class="section-label animate-on-scroll">Getting Started</p>
+      <h2 class="animate-on-scroll">Install in under a minute</h2>
+
+      <div class="install__steps">
+        <div class="install-step animate-on-scroll">
+          <div class="install-step__num">1</div>
+          <div class="install-step__text">
+            <strong>Download the DMG</strong>
+            Grab the latest release from <a href="https://github.com/roopamgarg/webcam-usage-tracker/releases/latest" style="color: var(--sage-dark); text-decoration: underline;" target="_blank" rel="noopener">GitHub Releases</a>.
+          </div>
+        </div>
+        <div class="install-step animate-on-scroll">
+          <div class="install-step__num">2</div>
+          <div class="install-step__text">
+            <strong>Drag to Applications</strong>
+            Open the DMG and drag Webcam Tracker into your Applications folder.
+          </div>
+        </div>
+        <div class="install-step animate-on-scroll">
+          <div class="install-step__num">3</div>
+          <div class="install-step__text">
+            <strong>Gatekeeper note</strong>
+            If macOS blocks the app, right-click → Open, or run <code>xattr -cr /Applications/Webcam\ Tracker.app</code>
+          </div>
+        </div>
+        <div class="install-step animate-on-scroll">
+          <div class="install-step__num">4</div>
+          <div class="install-step__text">
+            <strong>Grant Full Disk Access</strong>
+            System Settings → Privacy &amp; Security → Full Disk Access → add Webcam Tracker.
+          </div>
+        </div>
+        <div class="install-step animate-on-scroll">
+          <div class="install-step__num">5</div>
+          <div class="install-step__text">
+            <strong>Consent &amp; go</strong>
+            Accept the consent prompt. Camera session tracking starts immediately.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__logo">
+          <img src="../../assets/icon.png" alt="" class="footer__logo-icon" />
+          Webcam Tracker
+        </div>
+        <div class="footer__cta">
+          <a href="https://github.com/roopamgarg/webcam-usage-tracker/releases/latest" class="btn btn--primary" target="_blank" rel="noopener">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Download for macOS
+          </a>
+          <a href="https://github.com/roopamgarg/webcam-usage-tracker" class="footer__link" target="_blank" rel="noopener">
+            View on GitHub →
+          </a>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 Webcam Tracker. MIT License.</span>
+        <span class="footer__tech">Built with <span>Tauri</span>, <span>Rust</span>, and <span>React</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======== SCRIPTS ======== -->
+  <script>
+    // Mobile nav toggle
+    const toggle = document.getElementById('nav-toggle');
+    const links = document.getElementById('nav-links');
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open);
+    });
+
+    // Close nav on link click (mobile)
+    links.querySelectorAll('.nav__link').forEach(link => {
+      link.addEventListener('click', () => {
+        links.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Scroll-driven animation fallback (IntersectionObserver)
+    if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+      const els = document.querySelectorAll('.animate-on-scroll');
+      els.forEach(el => el.classList.add('js-animate'));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.15 }
+      );
+
+      els.forEach(el => observer.observe(el));
+    }
+  </script>
+
+</body>
+</html>
